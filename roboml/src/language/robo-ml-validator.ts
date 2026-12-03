@@ -6,13 +6,28 @@ export function registerValidationChecks(services: RoboMlServices) {
     const registry = services.validation.ValidationRegistry;
     const validator = services.validation.RoboMlValidator;
     const checks: ValidationChecks<RoboMlAstType> = {
-        RobotMLProgram: validator.checkEntryFunctionExists,
+        RobotMLProgram: [validator.checkUniqueFunctionNames,validator.checkEntryFunctionExists],
         FunctionCall: validator.checkFunctionCallArguments
     };
+
     registry.register(checks, validator);
 }
 
 export class RoboMlValidator {
+
+    checkUniqueFunctionNames(program: RobotMLProgram, accept: ValidationAcceptor): void {
+        const seen = new Set<string>();
+        for (const fn of program.functions) {
+            if (seen.has(fn.name)) {
+                accept('error', `Duplicate function declaration '${fn.name}'.`, {
+                    node: fn,
+                    property: 'name'
+                });
+            } else {
+                seen.add(fn.name);
+            }
+        }
+    }
 
     checkEntryFunctionExists(program: RobotMLProgram, accept: ValidationAcceptor): void {
         const hasEntry = program.functions.some(fn => fn.name === 'entry');

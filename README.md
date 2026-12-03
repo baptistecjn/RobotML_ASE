@@ -17,7 +17,7 @@ Ce dépôt contient le métamodèle Ecore du langage dédié (DSL) RoboML, conç
 ## Principaux choix de conception
 
 ### 1. Structure globale et Fonctions (`RoboMLProgram`, `Function`, `Datatype`)
-* **`RoboMLProgram`** est la classe racine du métamodèle. Elle contient par composition (`containment = true`) une liste de fonctions (`functions : Function[0..*]`) et possède une référence directe vers la fonction principale (`entryFunction : Function[1]`), ce qui facilite l'identification du point d'entrée lors de l'interprétation ou de la compilation.
+* **`RoboMLProgram`** est la classe racine du métamodèle. Elle contient par composition (`containment = true`) une liste de fonctions (`functions : Function[0..*]`) et possède une référence directe vers la fonction principale (`entryFunction : Function[1]`), ce qui facilite l'identification du point d'entrée lors de l'interprétation ou de la compilation. Par cohérence sémantique, `entryFunction` doit nécessairement appartenir à la collection `functions` du programme et chaque fonction doit avoir un nom unique (empêchant toute double déclaration de `entry`). Dans la grammaire Langium, ce mécanisme est simplifié en une liste unique (`functions+=FunctionDef*`) associée à la convention de nommage `entry` et contrôlée par le validateur statique.
 * **`Function`** modélise une fonction avec son nom (`name`), son type de retour (`returnType : Datatype`), sa liste de paramètres (`parameters : Parameter[0..*]`) et son bloc d'instructions (`body : Statement[0..*]`).
 * **`Datatype`** est une énumération (`EEnum`) regroupant les types primitifs du langage : `VOID`, `NUMBER` et `BOOLEAN`.
 
@@ -65,6 +65,7 @@ Toutes les valeurs évaluables héritent de la classe abstraite **`Expression`**
 - **Gestion des priorités d'opérateurs** : Les expressions sont structurées en niveaux de priorité (`||`, `&&`, `==`/`!=`, `<`/`<=`/`>`/`>=`, `+`/`-`, `*`/`/`, puis `PrimaryExpression` et `UnaryExpression`) avec `{infer BinaryExpression.left=current}` afin d'éviter la récursion gauche et de construire un AST cohérent.
 - **Adaptation aux contraintes JavaScript/Langium** : La règle de fonction a été nommée `FunctionDef` (et non `Function`, mot-clé réservé en JavaScript/TypeScript), et les fichiers générés par défaut du template ont été adaptés à `RobotMLProgram`.
 - On a commencé par générer le Xtext avec notre MetaModel directement dans eclipse. On a ensuite repris ce fichier pour l'adapter en langium tout en corrigeant les problèmes liés à la génération automatique. On a ensuite pu vérifier la bonne detection de notre grammaire avec les exemples fournis.
+- **Validation statique (`robo-ml-validator.ts`)** : Vérification que les noms de fonctions dans le programme sont uniques, de la présence d'une fonction `entry` et de la cohérence du nombre d'arguments lors des appels de fonctions.
 
 ## Exemples, Tests et Utilisation
 Les programmes RoboML utilisent l'extension **`.rob`**. Deux programmes de référence issus du sujet ont servi à valider la grammaire, la résolution des références et la coloration syntaxique :
