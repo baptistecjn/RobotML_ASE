@@ -40,7 +40,7 @@ describe('Validating', () => {
         ).toHaveLength(0);
     });
 
-    test('check warning when entry function is missing', async () => {
+    test('check error when entry function is missing', async () => {
         document = await parse(`
             let void helper() {
                 Forward 10 in cm
@@ -50,7 +50,7 @@ describe('Validating', () => {
         expect(
             checkDocumentValid(document) || document?.diagnostics?.map(diagnosticToString)?.join('\n')
         ).toEqual(
-            expect.stringContaining('A RoboML program should define an "entry" function.')
+            expect.stringContaining('A RoboML program must define an "entry" function.')
         );
     });
 

@@ -29,12 +29,25 @@ export class RoboMlValidator {
         }
     }
 
-    checkEntryFunctionExists(program: RobotMLProgram, accept: ValidationAcceptor): void {
-        const hasEntry = program.functions.some(fn => fn.name === 'entry');
-        if (!hasEntry && program.functions.length > 0) {
-            accept('warning', 'A RoboML program should define an "entry" function.', {
+        checkEntryFunctionExists(program: RobotMLProgram, accept: ValidationAcceptor): void {
+        const entry = program.functions.find(fn => fn.name === 'entry');
+        if (!entry) {
+            accept('error', 'A RoboML program must define an "entry" function.', {
                 node: program,
                 property: 'functions'
+            });
+            return;
+        }
+        if (entry.parameters.length > 0) {
+            accept('error', 'The "entry" function must not take parameters.', {
+                node: entry,
+                property: 'parameters'
+            });
+        }
+        if (entry.returnType !== 'void') {
+            accept('error', 'The "entry" function must return void.', {
+                node: entry,
+                property: 'returnType'
             });
         }
     }

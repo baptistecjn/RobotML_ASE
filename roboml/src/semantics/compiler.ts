@@ -218,6 +218,7 @@ export class RoboMlCompiler implements RoboMlVisitor {
         return [
             'dist_accel = speed * 2.9940119760479043;',
             `delaying = (167 * (${distanceInMm} - dist_accel)) / speed;`,
+            'if (delaying < 0) delaying = 0;',
             `Omni.${command}(speed);`,
             'Omni.setCarSpeedMMPS(speed, 500);',
             'delay(delaying);',
